@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThreadCraft — Ghanaian Tailoring, Elevated</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700&family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#0f0a04;--bark:#1c1007;--soil:#2e1c0a;--gold:#c8922a;--gold-lt:#e8b84b;
+  --gold-dim:#7a5518;--cream:#f7f2ea;--linen:#ede4d4;--sand:#d4c4a8;
+  --rust:#8b3a1e;--kente-r:#b22222;--kente-g:#1a5e2a;--muted:#6b5c48;--light:#a89880;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--ink);color:var(--cream);overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 56px;display:flex;align-items:center;justify-content:space-between;height:72px;transition:background .4s,border-color .4s}
+nav.scrolled{background:rgba(15,10,4,.93);backdrop-filter:blur(20px);border-bottom:1px solid rgba(200,146,42,.15)}
+.logo{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:700;color:var(--cream);text-decoration:none}
+.logo span{color:var(--gold)}
+.nav-links{display:flex;gap:40px;list-style:none}
+.nav-links a{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--light);text-decoration:none;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--gold)}
+.nav-cta{background:none;border:1px solid rgba(200,146,42,.5);color:var(--gold);padding:10px 24px;border-radius:100px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;transition:all .25s;font-family:'DM Sans',sans-serif}
+.nav-cta:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+
+/* HERO */
+.hero{min-height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 80px}
+.kente-bg{position:absolute;inset:0;z-index:0;background:var(--bark)}
+.kente-bg::before{content:'';position:absolute;inset:-50%;background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(200,146,42,.07) 39px,rgba(200,146,42,.07) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(200,146,42,.07) 39px,rgba(200,146,42,.07) 40px),repeating-linear-gradient(0deg,transparent,transparent 119px,rgba(178,34,34,.05) 119px,rgba(178,34,34,.05) 120px),repeating-linear-gradient(90deg,transparent,transparent 119px,rgba(26,94,42,.05) 119px,rgba(26,94,42,.05) 120px);animation:patternDrift 60s linear infinite}
+@keyframes patternDrift{from{transform:translate(0,0)}to{transform:translate(40px,40px)}}
+.hero-vignette{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 80% 80% at 20% 60%,rgba(200,146,42,.08) 0%,transparent 60%),linear-gradient(to bottom,transparent 0%,rgba(15,10,4,.5) 60%,var(--ink) 100%),linear-gradient(to right,rgba(15,10,4,.7) 0%,transparent 50%)}
+
+/* Swatches */
+.swatch-orbit{position:absolute;right:6%;top:50%;transform:translateY(-50%);z-index:2;width:400px;height:500px}
+.swatch{position:absolute;border-radius:4px;border:1px solid rgba(200,146,42,.25);overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.swatch-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+.s1{width:220px;height:280px;top:0;right:80px;animation:floatA 8s ease-in-out infinite}
+.s2{width:160px;height:200px;bottom:20px;right:0;animation:floatB 9s ease-in-out infinite 1s}
+.s3{width:130px;height:160px;top:80px;right:0;animation:floatA 10s ease-in-out infinite 2s}
+@keyframes floatA{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-18px) rotate(1deg)}}
+@keyframes floatB{0%,100%{transform:translateY(0) rotate(1.5deg)}50%{transform:translateY(-12px) rotate(-1deg)}}
+.s1 .swatch-inner{background:linear-gradient(135deg,#3d2006,#7a3812,#2e1c0a)}
+.s2 .swatch-inner{background:linear-gradient(135deg,#1a3a28,#2d6e4e,#0f2218)}
+.s3 .swatch-inner{background:linear-gradient(135deg,#2a1f3d,#4a3570,#1a0f2e)}
+.sw-lbl{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:500}
+.sw-name{font-family:'Playfair Display',serif;font-style:italic;font-size:1.05rem;color:rgba(255,255,255,.9);text-align:center}
+.sw-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.kente-stripe{position:absolute;bottom:0;left:0;right:0;height:8px;display:flex}
+.kente-stripe span{flex:1}
+
+/* Live ticker */
+.order-ticker{position:absolute;top:100px;left:56px;z-index:3;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.04);border:1px solid rgba(200,146,42,.2);backdrop-filter:blur(12px);border-radius:100px;padding:10px 20px 10px 14px;animation:fadeSlideIn 1s 1.2s both}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+.ticker-pulse{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.4);animation:blink 2s infinite}
+@keyframes blink{0%{box-shadow:0 0 0 0 rgba(74,222,128,.4)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.ticker-txt{font-size:.72rem;color:var(--light);letter-spacing:.04em}
+.ticker-txt strong{color:var(--cream)}
+
+/* Hero content */
+.hero-content{position:relative;z-index:3;padding:0 56px;max-width:780px}
+.hero-kicker{font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:24px;display:flex;align-items:center;gap:12px;animation:fadeUp .8s .3s both}
+.hero-kicker::before{content:'';width:40px;height:1px;background:var(--gold);display:block}
+.hero-h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(5rem,11vw,11rem);line-height:.92;letter-spacing:.01em;color:var(--cream);animation:fadeUp .9s .4s both}
+.hero-h1 .gd{color:var(--gold)}
+.hero-h1 .ou{-webkit-text-stroke:1.5px var(--cream);color:transparent}
+.hero-sub{font-size:1.05rem;line-height:1.75;color:var(--light);max-width:460px;margin:28px 0 44px;font-weight:300;animation:fadeUp .9s .55s both}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap;animation:fadeUp .9s .65s both}
+.btn-gold{background:var(--gold);color:var(--ink);border:none;padding:18px 42px;border-radius:100px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;transition:all .3s;font-family:'DM Sans',sans-serif;box-shadow:0 0 0 0 rgba(200,146,42,.4)}
+.btn-gold:hover{background:var(--gold-lt);transform:translateY(-2px);box-shadow:0 8px 40px rgba(200,146,42,.35)}
+.btn-ghost{background:none;color:var(--cream);border:1px solid rgba(247,242,234,.25);padding:18px 42px;border-radius:100px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;transition:all .3s;font-family:'DM Sans',sans-serif}
+.btn-ghost:hover{border-color:var(--cream);background:rgba(247,242,234,.06)}
+.scroll-hint{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3;animation:fadeUp 1s 1.5s both}
+.scroll-hint span{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--light)}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--gold),transparent);animation:scrollP 2s ease-in-out infinite}
+@keyframes scrollP{0%,100%{transform:scaleY(1);opacity:1}50%{transform:scaleY(1.3);opacity:.6}}
+
+/* MARQUEE */
+.marquee-section{padding:20px 0;overflow:hidden;border-top:1px solid rgba(200,146,42,.12);border-bottom:1px solid rgba(200,146,42,.12);background:var(--bark)}
+.marquee-track{display:flex;white-space:nowrap;animation:marquee 28s linear infinite}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.marquee-item{display:inline-flex;align-items:center;gap:20px;padding:0 40px;font-family:'Playfair Display',serif;font-style:italic;font-size:1rem;color:var(--muted)}
+.m-sep{color:var(--gold);font-style:normal;font-size:.6rem}
+
+/* NUMBERS */
+.numbers-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--soil);border-bottom:1px solid rgba(200,146,42,.1)}
+.number-cell{padding:56px 48px;border-right:1px solid rgba(200,146,42,.1);transition:background .3s}
+.number-cell:last-child{border-right:none}
+.number-cell:hover{background:rgba(200,146,42,.04)}
+.nc-val{font-family:'Bebas Neue',sans-serif;font-size:4.5rem;line-height:1;color:var(--cream);letter-spacing:.02em}
+.nc-unit{color:var(--gold)}
+.nc-lbl{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.nc-desc{font-size:.82rem;color:var(--light);margin-top:6px;line-height:1.5}
+
+/* SECTION TAG */
+.stag{display:inline-flex;align-items:center;gap:10px;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:20px}
+.stag::before{content:'';width:28px;height:1px;background:var(--gold)}
+
+/* HOW IT WORKS */
+.hiw{padding:130px 56px;background:var(--ink);position:relative;overflow:hidden}
+.hiw::before{content:'PROCESS';position:absolute;right:-20px;top:50%;transform:translateY(-50%) rotate(90deg);font-family:'Bebas Neue',sans-serif;font-size:14rem;color:rgba(200,146,42,.03);pointer-events:none;white-space:nowrap;letter-spacing:.1em}
+.hiw-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:80px}
+.hiw-title{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,4vw,4rem);font-weight:400;line-height:1.15;max-width:520px}
+.hiw-title em{color:var(--gold);font-style:italic}
+.hiw-sub{font-size:.88rem;line-height:1.75;color:var(--muted);max-width:280px;text-align:right}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.steps::before{content:'';position:absolute;top:28px;left:5%;right:5%;height:1px;background:linear-gradient(to right,transparent,rgba(200,146,42,.3) 20%,rgba(200,146,42,.3) 80%,transparent)}
+.step{padding:0 28px 0 0;display:flex;flex-direction:column}
+.step-num-w{width:56px;height:56px;border-radius:50%;border:1px solid rgba(200,146,42,.3);display:flex;align-items:center;justify-content:center;margin-bottom:36px;position:relative;z-index:1;background:var(--ink);transition:all .3s}
+.step:hover .step-num-w{border-color:var(--gold);background:rgba(200,146,42,.1)}
+.step-num-w span{font-family:'Playfair Display',serif;font-style:italic;font-size:1.1rem;color:var(--gold)}
+.step-head{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:500;color:var(--cream);margin-bottom:14px;line-height:1.3}
+.step-body{font-size:.85rem;line-height:1.75;color:var(--muted)}
+.step-pill{margin-top:24px;display:inline-block;padding:6px 14px;border-radius:100px;background:rgba(200,146,42,.08);border:1px solid rgba(200,146,42,.2);font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+
+/* CATALOG */
+.catalog{background:var(--bark);padding:130px 56px;position:relative}
+.cat-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:72px}
+.cat-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,7vw,7rem);letter-spacing:.02em;line-height:.9;color:var(--cream)}
+.cat-title .gt{color:var(--gold)}
+.cat-title .ou{-webkit-text-stroke:1px var(--cream);color:transparent}
+.cat-view-all{display:flex;align-items:center;gap:10px;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);background:none;border:1px solid rgba(200,146,42,.3);padding:12px 24px;border-radius:100px;transition:all .25s;font-family:'DM Sans',sans-serif}
+.cat-view-all:hover{background:rgba(200,146,42,.08);border-color:var(--gold)}
+.bento{display:grid;grid-template-columns:1.6fr 1fr 1fr;grid-template-rows:320px 300px;gap:12px}
+.cc{position:relative;overflow:hidden;border-radius:6px;border:1px solid rgba(200,146,42,.1);transition:border-color .3s}
+.cc:hover{border-color:rgba(200,146,42,.4)}
+.cc:nth-child(1){grid-column:1;grid-row:1/3}
+.cc:nth-child(4){grid-column:2/4}
+.cc-bg{position:absolute;inset:0;transition:transform .6s cubic-bezier(.25,.46,.45,.94)}
+.cc:hover .cc-bg{transform:scale(1.04)}
+.bg1{background:linear-gradient(160deg,#3d1a06,#7a3810,#2a1008)}
+.bg1::after{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,rgba(200,146,42,.08) 0,rgba(200,146,42,.08) 2px,transparent 2px,transparent 20px),repeating-linear-gradient(-45deg,rgba(178,34,34,.06) 0,rgba(178,34,34,.06) 2px,transparent 2px,transparent 20px)}
+.bg2{background:linear-gradient(160deg,#0f2a1a,#1e5a32,#0a1f12)}
+.bg2::after{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,rgba(200,146,42,.06) 0,rgba(200,146,42,.06) 1px,transparent 1px,transparent 28px)}
+.bg3{background:linear-gradient(160deg,#1f1a2e,#3e325a,#120f1e)}
+.bg4{background:linear-gradient(160deg,#2a0f0f,#5e2020,#1a0a0a)}
+.bg4::after{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(200,146,42,.05) 0,rgba(200,146,42,.05) 1px,transparent 1px,transparent 32px)}
+.bg5{background:linear-gradient(160deg,#1a1f0a,#3a4e14,#0f1408)}
+.bg6{background:linear-gradient(160deg,#0e1e2a,#1e405a,#080f14)}
+.cc-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(15,10,4,.92) 0%,rgba(15,10,4,.3) 50%,transparent 100%)}
+.cc-content{position:absolute;bottom:0;left:0;right:0;padding:28px 28px 32px}
+.cc-tag{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;font-weight:600}
+.cc-name{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:500;color:var(--cream);margin-bottom:14px;line-height:1.2}
+.cc:nth-child(1) .cc-name{font-size:2rem}
+.cc-foot{display:flex;justify-content:space-between;align-items:center}
+.cc-price{font-size:.82rem;color:var(--light)}
+.cc-price strong{font-size:1rem;color:var(--cream);font-weight:500}
+.cc-btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(200,146,42,.4);background:none;color:var(--gold);font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .25s}
+.cc:hover .cc-btn{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.cc-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);font-size:4.5rem;opacity:.22;pointer-events:none;transition:opacity .3s,transform .3s}
+.cc:nth-child(1) .cc-icon{font-size:7rem}
+.cc:hover .cc-icon{opacity:.32;transform:translate(-50%,-55%) scale(1.06)}
+
+/* TRACKING */
+.track-sec{padding:130px 56px;background:var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.track-title{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,3.5vw,3.5rem);font-weight:400;line-height:1.2;margin-bottom:24px}
+.track-title em{font-style:italic;color:var(--gold)}
+.track-desc{font-size:.9rem;line-height:1.8;color:var(--muted);margin-bottom:40px}
+.order-card{background:var(--soil);border:1px solid rgba(200,146,42,.15);border-radius:8px;overflow:hidden}
+.oc-hdr{padding:20px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(200,146,42,.1);background:rgba(200,146,42,.04)}
+.oc-id{font-size:.72rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.oc-id strong{color:var(--gold)}
+.oc-st{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--light);letter-spacing:.06em}
+.oc-dot{width:7px;height:7px;border-radius:50%}
+.oc-dot.prod{background:#f59e0b;box-shadow:0 0 8px rgba(245,158,11,.5);animation:blink 2s infinite}
+.oc-body{padding:28px 24px}
+.oc-design{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:500;color:var(--cream);margin-bottom:4px}
+.oc-detail{font-size:.8rem;color:var(--muted);margin-bottom:24px}
+.oc-artisan{display:flex;align-items:center;gap:12px;margin-bottom:28px;padding:12px 16px;background:rgba(200,146,42,.05);border-radius:6px;border:1px solid rgba(200,146,42,.1)}
+.oc-av{width:36px;height:36px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;color:var(--ink);font-weight:700;font-size:.9rem}
+.oc-aname{font-size:.82rem;color:var(--cream);font-weight:500}
+.oc-atag{font-size:.68rem;color:var(--muted)}
+.oc-badge{margin-left:auto;background:rgba(200,146,42,.12);border:1px solid rgba(200,146,42,.25);color:var(--gold);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border-radius:100px}
+.oc-steps{display:flex;flex-direction:column;gap:0}
+.oc-step{display:flex;gap:16px;align-items:flex-start;padding:10px 0}
+.oc-step-ln{display:flex;flex-direction:column;align-items:center}
+.oc-step-dot{width:24px;height:24px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(200,146,42,.2);display:flex;align-items:center;justify-content:center;font-size:.6rem;color:var(--muted)}
+.oc-step-dot.done{background:var(--kente-g);border-color:var(--kente-g);color:#fff}
+.oc-step-dot.active{background:var(--gold);border-color:var(--gold);color:var(--ink);box-shadow:0 0 0 4px rgba(200,146,42,.15)}
+.oc-conn{width:1px;height:22px;background:rgba(200,146,42,.1);margin:2px 0}
+.oc-step:last-child .oc-conn{display:none}
+.oc-sname{font-size:.82rem;color:var(--cream);font-weight:500}
+.oc-ssub{font-size:.72rem;color:var(--muted);margin-top:2px}
+.oc-sname.dim{color:var(--muted)}
+.oc-pb-wrap{margin-top:24px}
+.oc-pb-lbl{display:flex;justify-content:space-between;margin-bottom:8px;font-size:.72rem;color:var(--muted)}
+.oc-pb-lbl strong{color:var(--gold)}
+.oc-pb-track{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.oc-pb-fill{height:100%;background:linear-gradient(to right,var(--gold-dim),var(--gold));border-radius:2px;width:65%;transition:width 1.5s ease}
+
+/* ARTISANS */
+.art-sec{padding:130px 56px;background:var(--bark);position:relative;overflow:hidden}
+.art-sec::after{content:'';position:absolute;bottom:-100px;right:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(ellipse,rgba(200,146,42,.05),transparent 70%);pointer-events:none}
+.art-hdr{text-align:center;margin-bottom:80px}
+.art-title{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,3.8vw,3.8rem);font-weight:400;line-height:1.15}
+.art-title em{color:var(--gold);font-style:italic}
+.art-sub{font-size:.9rem;color:var(--muted);margin-top:16px;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.75}
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(200,146,42,.1);border:1px solid rgba(200,146,42,.1);border-radius:8px;overflow:hidden}
+.tier{background:var(--bark);padding:40px 32px;position:relative;overflow:hidden;transition:background .3s}
+.tier:hover{background:rgba(200,146,42,.04)}
+.tier.ht{background:var(--soil)}
+.tier-lvl{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:16px;font-weight:600}
+.tier-name{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:500;color:var(--cream);margin-bottom:14px;line-height:1.2}
+.tier-desc{font-size:.82rem;line-height:1.7;color:var(--muted);margin-bottom:28px}
+.tier-perks{list-style:none;display:flex;flex-direction:column;gap:10px}
+.tier-perks li{font-size:.8rem;color:var(--muted);display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.tier-perks li::before{content:'◆';color:var(--gold);font-size:.45rem;flex-shrink:0;margin-top:4px}
+.tier-badge{position:absolute;top:16px;right:16px;background:var(--gold);color:var(--ink);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;padding:4px 10px;border-radius:100px}
+
+/* MEASUREMENT */
+.meas-sec{padding:130px 56px;background:var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center}
+.meas-vis{position:relative}
+.meas-card{background:var(--soil);border:1px solid rgba(200,146,42,.15);border-radius:8px;padding:36px}
+.meas-card-title{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--cream);margin-bottom:6px}
+.meas-card-sub{font-size:.78rem;color:var(--muted);margin-bottom:28px}
+.meas-packs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+.meas-pack{padding:7px 18px;border-radius:100px;border:1px solid rgba(200,146,42,.2);background:none;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);transition:all .2s;font-family:'DM Sans',sans-serif}
+.meas-pack.active,.meas-pack:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.meas-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meas-field{display:flex;flex-direction:column;gap:6px}
+.meas-lbl{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--light)}
+.meas-inp{background:rgba(255,255,255,.04);border:1px solid rgba(200,146,42,.2);border-radius:4px;padding:11px 14px;color:var(--cream);font-size:.85rem;outline:none;transition:border-color .2s;font-family:'DM Sans',sans-serif}
+.meas-inp:focus{border-color:var(--gold);background:rgba(200,146,42,.04)}
+.meas-inp::placeholder{color:var(--muted)}
+.meas-actions{margin-top:20px;display:flex;gap:10px}
+.btn-gold-sm{padding:12px 24px;background:var(--gold);color:var(--ink);border:none;border-radius:100px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn-gold-sm:hover{background:var(--gold-lt)}
+.btn-ghost-sm{padding:12px 24px;background:none;color:var(--light);border:1px solid rgba(200,146,42,.2);border-radius:100px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn-ghost-sm:hover{border-color:var(--gold);color:var(--gold)}
+.meas-float{position:absolute;bottom:-20px;right:-20px;z-index:2;background:var(--gold);color:var(--ink);border-radius:8px;padding:16px 20px;box-shadow:0 16px 40px rgba(200,146,42,.3)}
+.mf-num{font-family:'Bebas Neue',sans-serif;font-size:2rem;line-height:1}
+.mf-lbl{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-top:2px}
+.meas-content{display:flex;flex-direction:column;gap:40px}
+.meas-point{display:flex;gap:20px}
+.meas-pt-icon{width:48px;height:48px;flex-shrink:0;border-radius:6px;background:rgba(200,146,42,.08);border:1px solid rgba(200,146,42,.2);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-top:2px}
+.meas-pt-title{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--cream);margin-bottom:8px}
+.meas-pt-body{font-size:.85rem;line-height:1.75;color:var(--muted)}
+
+/* PRICING */
+.price-sec{padding:130px 56px;background:var(--bark)}
+.price-hdr{text-align:center;margin-bottom:80px}
+.price-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,7vw,7rem);letter-spacing:.02em;color:var(--cream);line-height:.9}
+.price-title .gd{color:var(--gold)}
+.price-sub{font-size:.9rem;color:var(--muted);margin-top:20px}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pc{background:var(--soil);border:1px solid rgba(200,146,42,.12);border-radius:8px;padding:40px 36px;position:relative;overflow:hidden;transition:all .3s}
+.pc:hover{border-color:rgba(200,146,42,.35);transform:translateY(-4px);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.pc.pop{background:var(--gold);border-color:var(--gold)}
+.pc.pop:hover{transform:translateY(-6px);box-shadow:0 28px 70px rgba(200,146,42,.3)}
+.pop-flag{position:absolute;top:0;right:32px;background:var(--ink);color:var(--gold);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;padding:6px 14px;border-radius:0 0 6px 6px}
+.pc-cat{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:600}
+.pc.pop .pc-cat{color:var(--ink);opacity:.7}
+.pc-name{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--cream);margin-bottom:24px}
+.pc.pop .pc-name{color:var(--ink)}
+.pc-amount{font-family:'Bebas Neue',sans-serif;font-size:3.8rem;line-height:1;color:var(--cream);margin-bottom:4px;letter-spacing:.02em}
+.pc.pop .pc-amount{color:var(--ink)}
+.pc-curr{font-size:1.4rem;vertical-align:super}
+.pc-period{font-size:.78rem;color:var(--muted);margin-bottom:32px}
+.pc.pop .pc-period{color:rgba(15,10,4,.6)}
+.pc-div{height:1px;background:rgba(200,146,42,.1);margin-bottom:28px}
+.pc.pop .pc-div{background:rgba(15,10,4,.15)}
+.pc-features{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:36px}
+.pc-features li{font-size:.83rem;color:var(--muted);display:flex;gap:12px;align-items:flex-start;line-height:1.5}
+.pc.pop .pc-features li{color:rgba(15,10,4,.7)}
+.pc-features li::before{content:'—';color:var(--gold);flex-shrink:0}
+.pc.pop .pc-features li::before{color:var(--ink);opacity:.4}
+.pc-btn{width:100%;padding:15px;border-radius:100px;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;transition:all .25s;font-family:'DM Sans',sans-serif}
+.pc-btn-out{background:none;color:var(--gold);border:1px solid rgba(200,146,42,.35)}
+.pc-btn-out:hover{border-color:var(--gold);background:rgba(200,146,42,.08)}
+.pc-btn-dk{background:var(--ink);color:var(--gold);border:none}
+.pc-btn-dk:hover{background:var(--bark)}
+
+/* REVIEWS */
+.rev-sec{padding:130px 56px;background:var(--ink)}
+.rev-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:72px}
+.rev-title{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,3.5vw,3.5rem);font-weight:400;line-height:1.2}
+.rev-title em{color:var(--gold);font-style:italic}
+.rev-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px}
+.review{background:var(--soil);border:1px solid rgba(200,146,42,.1);border-radius:8px;padding:36px;transition:all .3s}
+.review:hover{border-color:rgba(200,146,42,.3);transform:translateY(-3px)}
+.review:first-child{background:var(--bark)}
+.rev-stars{color:var(--gold);letter-spacing:3px;font-size:.82rem;margin-bottom:20px}
+.rev-quote{font-family:'Playfair Display',serif;font-style:italic;font-size:1.05rem;line-height:1.7;color:var(--cream);margin-bottom:28px}
+.rev-author{display:flex;gap:14px;align-items:center}
+.ra-av{width:40px;height:40px;border-radius:50%;background:var(--gold-dim);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;font-size:1rem;color:var(--gold-lt);flex-shrink:0}
+.ra-name{font-size:.82rem;font-weight:600;color:var(--cream)}
+.ra-loc{font-size:.72rem;color:var(--muted);margin-top:2px}
+
+/* FINAL CTA */
+.final-cta{padding:100px 56px;background:var(--bark);position:relative;overflow:hidden;min-height:480px;display:flex;align-items:center}
+.final-cta::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,rgba(200,146,42,.04) 0,rgba(200,146,42,.04) 1px,transparent 1px,transparent 28px),repeating-linear-gradient(-45deg,rgba(200,146,42,.04) 0,rgba(200,146,42,.04) 1px,transparent 1px,transparent 28px)}
+.cta-glow{position:absolute;right:-100px;top:-100px;width:600px;height:600px;border-radius:50%;background:radial-gradient(ellipse,rgba(200,146,42,.12),transparent 70%);pointer-events:none}
+.cta-inner{position:relative;z-index:1;max-width:720px}
+.cta-h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,9vw,8.5rem);line-height:.88;letter-spacing:.02em;color:var(--cream);margin-bottom:32px}
+.cta-h2 .gd{color:var(--gold)}
+.cta-h2 .ou{-webkit-text-stroke:1px var(--cream);color:transparent}
+.cta-body{font-size:1rem;line-height:1.75;color:var(--muted);max-width:440px;margin-bottom:44px}
+.cta-foot{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.cta-trust{font-size:.72rem;letter-spacing:.1em;color:var(--muted)}
+.cta-trust strong{color:var(--gold)}
+
+/* FOOTER */
+footer{background:var(--bark);padding:72px 56px 36px;border-top:1px solid rgba(200,146,42,.1)}
+.footer-top{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:48px;margin-bottom:56px}
+.f-logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--cream);margin-bottom:16px}
+.f-logo span{color:var(--gold)}
+.f-desc{font-size:.83rem;line-height:1.75;color:var(--muted);max-width:280px}
+.f-col-head{font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:20px}
+.f-links{list-style:none;display:flex;flex-direction:column;gap:12px}
+.f-links a{font-size:.83rem;color:var(--muted);text-decoration:none;transition:color .2s}
+.f-links a:hover{color:var(--cream)}
+.footer-bottom{padding-top:28px;border-top:1px solid rgba(200,146,42,.08);display:flex;justify-content:space-between;align-items:center}
+.f-copy{font-size:.75rem;color:var(--muted)}
+.f-socials{display:flex;gap:12px}
+.f-soc{width:36px;height:36px;border-radius:50%;border:1px solid rgba(200,146,42,.2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:.75rem;text-decoration:none;transition:all .2s;}
+.f-soc:hover{border-color:var(--gold);color:var(--gold)}
+
+/* WA */
+.wa{position:fixed;bottom:32px;right:32px;z-index:90;width:56px;height:56px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 8px 28px rgba(37,211,102,.4);text-decoration:none;transition:all .25s}
+.wa:hover{transform:scale(1.1);box-shadow:0 12px 36px rgba(37,211,102,.5)}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(15,10,4,.88);backdrop-filter:blur(12px);align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--soil);border:1px solid rgba(200,146,42,.2);border-radius:10px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;padding:48px;position:relative;animation:fadeUp .3s ease;scrollbar-width:thin;scrollbar-color:var(--gold) var(--bark)}
+.modal::-webkit-scrollbar{width:4px}
+.modal::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+.m-close{position:absolute;top:20px;right:20px;width:32px;height:32px;border:none;background:rgba(255,255,255,.06);border-radius:50%;color:var(--muted);font-size:.9rem;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.m-close:hover{background:rgba(200,146,42,.1);color:var(--gold)}
+.m-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:400;color:var(--cream);margin-bottom:6px}
+.m-sub{font-size:.84rem;color:var(--muted);margin-bottom:32px}
+.m-tabs{display:flex;border:1px solid rgba(200,146,42,.2);border-radius:6px;overflow:hidden;margin-bottom:32px}
+.m-tab{flex:1;padding:12px;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--muted);transition:all .2s}
+.m-tab.active{background:var(--gold);color:var(--ink)}
+.fg{margin-bottom:18px}
+.fl{display:block;font-size:.65rem;letter-spacing:.16em;text-transform:uppercase;color:var(--light);margin-bottom:8px;font-weight:600}
+.fi,.fs{width:100%;padding:13px 16px;background:rgba(255,255,255,.04);border:1.5px solid rgba(200,146,42,.2);border-radius:6px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s}
+.fi:focus,.fs:focus{border-color:var(--gold);background:rgba(200,146,42,.04)}
+.fi::placeholder{color:var(--muted)}
+.fs option{background:var(--soil)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.m-submit{width:100%;padding:16px;background:var(--gold);color:var(--ink);border:none;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;transition:background .2s;margin-top:6px}
+.m-submit:hover{background:var(--gold-lt)}
+
+/* TOAST */
+.toast{position:fixed;bottom:104px;right:32px;z-index:300;background:#1a5e2a;color:#fff;padding:16px 22px;border-radius:8px;font-size:.82rem;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,.3);animation:fadeUp .3s ease;max-width:320px;line-height:1.5;display:none}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bark)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+  nav{padding:0 28px}
+  .hiw,.catalog,.track-sec,.art-sec,.meas-sec,.price-sec,.rev-sec,.final-cta,footer{padding-left:28px;padding-right:28px}
+  .hero-content{padding:0 28px}
+  .swatch-orbit,.nav-links{display:none}
+  .steps,.tiers{grid-template-columns:1fr 1fr}
+  .bento{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .cc:nth-child(1),.cc:nth-child(4){grid-column:auto;grid-row:auto}
+  .track-sec,.meas-sec{grid-template-columns:1fr;gap:48px}
+  .price-grid,.rev-grid{grid-template-columns:1fr}
+  .footer-top{grid-template-columns:1fr 1fr}
+  .numbers-strip{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .hero-h1{font-size:4.2rem}
+  .bento,.tiers,.steps{grid-template-columns:1fr}
+  .footer-top{grid-template-columns:1fr}
+  .fr{grid-template-columns:1fr}
+  .hiw-head,.cat-head,.rev-head{flex-direction:column;align-items:flex-start;gap:20px}
+  .hiw-sub{text-align:left}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="logo" href="#">Thread<span>Craft</span></a>
+  <ul class="nav-links">
+    <li><a href="#process">Process</a></li>
+    <li><a href="#styles">Styles</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#artisans">Artisans</a></li>
+  </ul>
+  <button class="nav-cta" onclick="openModal()">Start Order ↗</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="kente-bg"></div>
+  <div class="hero-vignette"></div>
+
+  <div class="swatch-orbit">
+    <div class="swatch s1">
+      <div class="swatch-inner">
+        <div class="sw-lbl">Occasion Wear</div>
+        <div class="sw-name">Kente Evening<br>Dress</div>
+        <div class="sw-dot"></div>
+      </div>
+      <div class="kente-stripe">
+        <span style="background:#b22222"></span><span style="background:#c8922a"></span>
+        <span style="background:#1a5e2a"></span><span style="background:#c8922a"></span>
+        <span style="background:#b22222"></span><span style="background:#1a5e2a"></span>
+        <span style="background:#c8922a"></span><span style="background:#b22222"></span>
+      </div>
+    </div>
+    <div class="swatch s2">
+      <div class="swatch-inner">
+        <div class="sw-lbl">Traditional</div>
+        <div class="sw-name">Ankara<br>Kaftan</div>
+        <div class="sw-dot"></div>
+      </div>
+      <div class="kente-stripe">
+        <span style="background:#1a5e2a"></span><span style="background:#c8922a"></span>
+        <span style="background:#b22222"></span><span style="background:#1a5e2a"></span>
+        <span style="background:#c8922a"></span>
+      </div>
+    </div>
+    <div class="swatch s3">
+      <div class="swatch-inner">
+        <div class="sw-lbl">Bridal</div>
+        <div class="sw-name">Custom<br>Bridal Set</div>
+        <div class="sw-dot"></div>
+      </div>
+      <div class="kente-stripe">
+        <span style="background:#c8922a"></span><span style="background:#b22222"></span>
+        <span style="background:#c8922a"></span><span style="background:#1a5e2a"></span>
+        <span style="background:#c8922a"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-kicker">Ghanaian Craftsmanship, Reimagined</div>
+    <h1 class="hero-h1">WEAR<br><span class="gd">WHAT</span><br><span class="ou">FITS.</span></h1>
+    <p class="hero-sub">Vetted Ghanaian artisans. Predictable pricing. Real delivery tracking. Custom wear made right — every single time.</p>
+    <div class="hero-actions">
+      <button class="btn-gold" onclick="openModal()">Order Custom Wear</button>
+      <button class="btn-ghost" onclick="document.getElementById('styles').scrollIntoView({behavior:'smooth'})">Browse Styles ↓</button>
+    </div>
+  </div>
+
+  <div class="scroll-hint"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
+
+
+<!-- NUMBERS -->
+<div class="numbers-strip">
+  <div class="number-cell reveal"><div class="nc-val">≥85<span class="nc-unit">%</span></div><div class="nc-lbl">On-Time Delivery</div><div class="nc-desc">Orders delivered within the promised window, every time.</div></div>
+  <div class="number-cell reveal"><div class="nc-val">≤5<span class="nc-unit">%</span></div><div class="nc-lbl">Remake Rate</div><div class="nc-desc">Strict QC means almost every garment ships perfect first time.</div></div>
+  <div class="number-cell reveal"><div class="nc-val">4.5<span class="nc-unit">★</span></div><div class="nc-lbl">Satisfaction Score</div><div class="nc-desc">Real reviews from real customers across Accra and Tema.</div></div>
+  <div class="number-cell reveal"><div class="nc-val">30<span class="nc-unit">%+</span></div><div class="nc-lbl">Repeat Orders</div><div class="nc-desc">Customers who order once almost always come back.</div></div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="hiw" id="process">
+  <div class="hiw-head reveal">
+    <div>
+      <div class="stag">The Process</div>
+      <h2 class="hiw-title">From <em>concept</em><br>to your door.</h2>
+    </div>
+    <div class="hiw-sub">A structured process that eliminates the guesswork. You stay informed at every stitch.</div>
+  </div>
+  <div class="steps">
+    <div class="step reveal"><div class="step-num-w"><span>01</span></div><div class="step-head">Choose Your Style</div><p class="step-body">Browse our curated catalog of Ghanaian styles. Filter by category, occasion, and fabric family. Add custom notes and preferences.</p><div class="step-pill">Design Selection</div></div>
+    <div class="step reveal" style="transition-delay:.1s"><div class="step-num-w"><span>02</span></div><div class="step-head">Submit Measurements</div><p class="step-body">Enter your own measurements with our guided tool, or book a certified agent for a home visit in Accra or Tema.</p><div class="step-pill">Perfect Fit</div></div>
+    <div class="step reveal" style="transition-delay:.2s"><div class="step-num-w"><span>03</span></div><div class="step-head">Secure with Deposit</div><p class="step-body">Pay your deposit via Mobile Money or card. Transparent pricing formula — base fee plus complexity, fabric, delivery, and urgency.</p><div class="step-pill">Zero Hidden Fees</div></div>
+    <div class="step reveal" style="transition-delay:.3s"><div class="step-num-w"><span>04</span></div><div class="step-head">Track &amp; Receive</div><p class="step-body">Real-time status from assignment through production, QC photo review, and doorstep delivery. Full remake protection included.</p><div class="step-pill">End-to-End Visibility</div></div>
+  </div>
+</section>
+
+<!-- CATALOG -->
+<section class="catalog" id="styles">
+  <div class="cat-head">
+    <div>
+      <div class="stag">Browse Catalog</div>
+      <h2 class="cat-title">THE<br><span class="gt">STYLES</span><br><span class="ou">WE MAKE.</span></h2>
+    </div>
+    <div style="font-size:.85rem;line-height:1.75;color:var(--muted);max-width:280px;text-align:right;align-self:flex-end">
+      Filter by category, occasion or price. Every style is made to your exact measurements.
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="cat-filters reveal">
+    <div class="filter-group">
+      <span class="filter-label">Category</span>
+      <div class="filter-chips" id="filter-cat">
+        <button class="fchip active" data-cat="all">All</button>
+        <button class="fchip" data-cat="women">Women's</button>
+        <button class="fchip" data-cat="men">Men's</button>
+        <button class="fchip" data-cat="bridal">Bridal</button>
+        <button class="fchip" data-cat="casual">Casual</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Sort by</span>
+      <div class="filter-chips">
+        <button class="fchip active" id="sort-pop">Popular</button>
+        <button class="fchip" id="sort-price-asc">Price: Low–High</button>
+        <button class="fchip" id="sort-price-desc">Price: High–Low</button>
+      </div>
+    </div>
+    <div class="cat-count" id="cat-count">12 styles</div>
+  </div>
+
+  <!-- Grid -->
+  <div class="browse-grid reveal" id="browse-grid"></div>
+
+  <!-- Empty state -->
+  <div class="cat-empty" id="cat-empty" style="display:none">
+    <div style="font-size:2.5rem;margin-bottom:16px">🧵</div>
+    <div style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--cream);margin-bottom:8px">No styles match this filter</div>
+    <div style="font-size:.85rem;color:var(--muted)">Try selecting a different category</div>
+  </div>
+</section>
+
+<style>
+.cat-filters{display:flex;align-items:center;gap:32px;margin-bottom:48px;flex-wrap:wrap;padding-bottom:28px;border-bottom:1px solid rgba(200,146,42,.1)}
+.filter-group{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.filter-label{font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.filter-chips{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{padding:8px 18px;border-radius:100px;border:1px solid rgba(200,146,42,.2);background:none;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:600;transition:all .2s;cursor:pointer}
+.fchip:hover{border-color:var(--gold);color:var(--gold)}
+.fchip.active{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.cat-count{margin-left:auto;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.browse-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.browse-card{background:var(--soil);border:1px solid rgba(200,146,42,.1);border-radius:6px;overflow:hidden;transition:all .3s;animation:fadeUp .4s ease both}
+.browse-card:hover{border-color:rgba(200,146,42,.4);transform:translateY(-4px);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.bc-visual{height:220px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bc-visual-bg{position:absolute;inset:0;transition:transform .5s ease}
+.browse-card:hover .bc-visual-bg{transform:scale(1.05)}
+.bc-emoji{font-size:4rem;position:relative;z-index:1;opacity:.6;transition:opacity .3s,transform .3s}
+.browse-card:hover .bc-emoji{opacity:.8;transform:scale(1.08)}
+.bc-kente{position:absolute;bottom:0;left:0;right:0;height:6px;display:flex;z-index:2}
+.bc-kente span{flex:1}
+.bc-badge{position:absolute;top:12px;left:12px;z-index:2;padding:4px 10px;border-radius:100px;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.bc-badge.new{background:#1a5e2a;color:#4ade80}
+.bc-badge.popular{background:rgba(200,146,42,.2);border:1px solid rgba(200,146,42,.4);color:var(--gold)}
+.bc-badge.premium{background:rgba(139,58,30,.3);border:1px solid rgba(139,58,30,.5);color:#f97316}
+.bc-info{padding:20px 20px 22px}
+.bc-cat{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;font-weight:600}
+.bc-name{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--cream);margin-bottom:10px;line-height:1.3}
+.bc-desc{font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:16px}
+.bc-foot{display:flex;justify-content:space-between;align-items:center}
+.bc-price{font-size:.8rem;color:var(--light)}
+.bc-price strong{font-size:.95rem;color:var(--cream);font-weight:500}
+.bc-order{padding:9px 18px;background:var(--gold);color:var(--ink);border:none;border-radius:100px;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.bc-order:hover{background:var(--gold-lt)}
+.cat-empty{text-align:center;padding:80px 0;color:var(--muted)}
+@media(max-width:1100px){.browse-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.browse-grid{grid-template-columns:1fr}.cat-filters{gap:16px}.cat-count{margin-left:0}}
+</style>
+
+<script>
+const STYLES = [
+  {id:1, name:'Ankara Kaftan', cat:'women', desc:'Flowing kaftan cut in vibrant Ankara print. Perfect for ceremonies, naming outdoorings, and occasions.', price:280, badge:'popular', emoji:'👘', bg:'linear-gradient(160deg,#3d1a06,#7a3810,#2a1008)', kente:['#b22222','#c8922a','#1a5e2a','#c8922a','#b22222','#1a5e2a','#c8922a','#b22222']},
+  {id:2, name:'Kente Evening Dress', cat:'women', desc:'Tailored evening dress incorporating kente weave panels. A striking blend of tradition and modern silhouette.', price:420, badge:'popular', emoji:'👗', bg:'linear-gradient(160deg,#0f2a1a,#1e5a32,#0a1f12)', kente:['#1a5e2a','#c8922a','#b22222','#1a5e2a','#c8922a','#b22222']},
+  {id:3, name:'Kaba & Slit', cat:'women', desc:'The classic Ghanaian two-piece: fitted top and wrap skirt. Elegant for church, funerals, and family occasions.', price:320, badge:'', emoji:'🥻', bg:'linear-gradient(160deg,#2a1040,#5e2a8a,#1a0828)', kente:['#c8922a','#b22222','#1a5e2a','#c8922a','#1a5e2a']},
+  {id:4, name:'Peplum Blouse & Skirt', cat:'women', desc:'Structured peplum top paired with a pencil or flared skirt. Contemporary Ghanaian office and event wear.', price:260, badge:'new', emoji:'👚', bg:'linear-gradient(160deg,#1a1a2e,#3a3a7e,#0a0a1e)', kente:['#b22222','#c8922a','#1a5e2a','#b22222','#c8922a']},
+  {id:5, name:'Kente Senator Suit', cat:'men', desc:'Two-piece senator suit in authentic kente cloth. The definitive choice for formal occasions and celebrations.', price:560, badge:'popular', emoji:'🤵', bg:'linear-gradient(160deg,#1f1a2e,#3e325a,#120f1e)', kente:['#c8922a','#b22222','#c8922a','#1a5e2a','#c8922a','#b22222']},
+  {id:6, name:'Agbada Set', cat:'men', desc:'Full three-piece agbada: grand boubou, inner kaftan, and matching trousers. Commanding presence for any occasion.', price:680, badge:'premium', emoji:'🧥', bg:'linear-gradient(160deg,#1a1f0a,#3a4e14,#0f1408)', kente:['#1a5e2a','#c8922a','#b22222','#1a5e2a','#c8922a']},
+  {id:7, name:'Dashiki Shirt', cat:'men', desc:'Embroidered dashiki in rich fabric. Versatile enough for casual Fridays or weekend celebrations.', price:150, badge:'new', emoji:'👕', bg:'linear-gradient(160deg,#0e1e2a,#1e405a,#080f14)', kente:['#b22222','#c8922a','#1a5e2a','#c8922a','#b22222']},
+  {id:8, name:'Ankara Trouser Suit', cat:'men', desc:'Matching Ankara jacket and trousers — a bold, tailored statement for the modern Ghanaian man.', price:480, badge:'', emoji:'🕴', bg:'linear-gradient(160deg,#2a1508,#5e3010,#1a0c04)', kente:['#c8922a','#1a5e2a','#b22222','#c8922a','#1a5e2a']},
+  {id:9, name:'Bridal Party Set', cat:'bridal', desc:'Coordinated outfits for your entire bridal party. Same fabric, tailored individually to every member.', price:1200, badge:'premium', emoji:'👰', bg:'linear-gradient(160deg,#2a0f0f,#5e2020,#1a0a0a)', kente:['#c8922a','#b22222','#c8922a','#1a5e2a','#c8922a','#b22222']},
+  {id:10, name:'Bride\'s Kente Gown', cat:'bridal', desc:'A custom bridal gown woven from hand-selected kente cloth. Statement piece for a traditional wedding.', price:1800, badge:'premium', emoji:'👸', bg:'linear-gradient(160deg,#2a1508,#7a4a10,#1a0a04)', kente:['#b22222','#c8922a','#1a5e2a','#b22222','#c8922a']},
+  {id:11, name:'Dashiki Blouse', cat:'casual', desc:'Lightweight embroidered blouse for everyday wear. Comfortable, colourful, and entirely custom-fit.', price:190, badge:'', emoji:'👙', bg:'linear-gradient(160deg,#1a2a0a,#3a6010,#0f1a06)', kente:['#1a5e2a','#c8922a','#b22222','#1a5e2a','#c8922a']},
+  {id:12, name:'Casual Ankara Dress', cat:'casual', desc:'A relaxed day dress in bold Ankara print. Easy fit, full length options, perfect for everyday occasions.', price:220, badge:'new', emoji:'🩱', bg:'linear-gradient(160deg,#0a1a2a,#10386a,#060f1a)', kente:['#c8922a','#b22222','#1a5e2a','#c8922a','#b22222']},
+];
+
+let activeCat = 'all';
+
+function renderGrid(styles) {
+  const grid = document.getElementById('browse-grid');
+  const empty = document.getElementById('cat-empty');
+  const count = document.getElementById('cat-count');
+  if (!styles.length) {
+    grid.style.display = 'none'; empty.style.display = 'block';
+    count.textContent = '0 styles'; return;
+  }
+  grid.style.display = 'grid'; empty.style.display = 'none';
+  count.textContent = styles.length + ' style' + (styles.length !== 1 ? 's' : '');
+  grid.innerHTML = styles.map((s, i) => `
+    <div class="browse-card" style="animation-delay:${i * 0.05}s" onclick="openModal()">
+      <div class="bc-visual">
+        <div class="bc-visual-bg" style="background:${s.bg}"></div>
+        <div class="bc-emoji">${s.emoji}</div>
+        ${s.badge ? `<div class="bc-badge ${s.badge}">${s.badge}</div>` : ''}
+        <div class="bc-kente">${s.kente.map(c=>`<span style="background:${c}"></span>`).join('')}</div>
+      </div>
+      <div class="bc-info">
+        <div class="bc-cat">${s.cat === 'women' ? "Women's" : s.cat === 'men' ? "Men's" : s.cat === 'bridal' ? 'Bridal' : 'Casual'}</div>
+        <div class="bc-name">${s.name}</div>
+        <div class="bc-desc">${s.desc}</div>
+        <div class="bc-foot">
+          <div class="bc-price">From <strong>GH₵ ${s.price.toLocaleString()}</strong></div>
+          <button class="bc-order">Order ↗</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function applyFilters() {
+  let result = activeCat === 'all' ? [...STYLES] : STYLES.filter(s => s.cat === activeCat);
+  renderGrid(result);
+}
+
+document.getElementById('filter-cat').addEventListener('click', e => {
+  const btn = e.target.closest('.fchip');
+  if (!btn) return;
+  document.querySelectorAll('#filter-cat .fchip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeCat = btn.dataset.cat;
+  applyFilters();
+});
+
+document.getElementById('sort-pop').addEventListener('click', function() {
+  document.querySelectorAll('#sort-pop,#sort-price-asc,#sort-price-desc').forEach(b=>b.classList.remove('active'));
+  this.classList.add('active');
+  applyFilters();
+});
+document.getElementById('sort-price-asc').addEventListener('click', function() {
+  document.querySelectorAll('#sort-pop,#sort-price-asc,#sort-price-desc').forEach(b=>b.classList.remove('active'));
+  this.classList.add('active');
+  let result = activeCat === 'all' ? [...STYLES] : STYLES.filter(s => s.cat === activeCat);
+  result.sort((a,b) => a.price - b.price);
+  renderGrid(result);
+});
+document.getElementById('sort-price-desc').addEventListener('click', function() {
+  document.querySelectorAll('#sort-pop,#sort-price-asc,#sort-price-desc').forEach(b=>b.classList.remove('active'));
+  this.classList.add('active');
+  let result = activeCat === 'all' ? [...STYLES] : STYLES.filter(s => s.cat === activeCat);
+  result.sort((a,b) => b.price - a.price);
+  renderGrid(result);
+});
+
+applyFilters();
+</script>
+
+<!-- TRACKING -->
+<section class="track-sec">
+  <div class="reveal">
+    <div class="stag">Order Transparency</div>
+    <h2 class="track-title">Track every<br><em>stitch in motion.</em></h2>
+    <p class="track-desc">No more "it's almost ready." ThreadCraft gives you real-time status on every order — from assignment to your doorstep. QC photos before dispatch. Remake protection enforced.</p>
+    <button class="btn-gold" onclick="openModal()">Place Your First Order</button>
+  </div>
+  <div class="reveal" style="transition-delay:.15s">
+    <div class="order-card">
+      <div class="oc-hdr">
+        <div class="oc-id">Order <strong>#TC-0284</strong></div>
+        <div class="oc-st"><div class="oc-dot prod"></div> In Production</div>
+      </div>
+      <div class="oc-body">
+        <div class="oc-design">Ankara Kaftan — XL</div>
+        <div class="oc-detail">Fabric: Blue &amp; Gold Ankara · Rush delivery selected</div>
+        <div class="oc-artisan">
+          <div class="oc-av">K</div>
+          <div><div class="oc-aname">Kwame Asante</div><div class="oc-atag">Accra · 4.9★ · 124 orders</div></div>
+          <div class="oc-badge">Senior Maker</div>
+        </div>
+        <div class="oc-steps">
+          <div class="oc-step"><div class="oc-step-ln"><div class="oc-step-dot done">✓</div><div class="oc-conn"></div></div><div><div class="oc-sname">Order Placed &amp; Deposit Paid</div><div class="oc-ssub">Mon, 24 Mar · 10:42 AM</div></div></div>
+          <div class="oc-step"><div class="oc-step-ln"><div class="oc-step-dot done">✓</div><div class="oc-conn"></div></div><div><div class="oc-sname">Assigned to Artisan</div><div class="oc-ssub">Mon, 24 Mar · 2:15 PM</div></div></div>
+          <div class="oc-step"><div class="oc-step-ln"><div class="oc-step-dot active">✂</div><div class="oc-conn"></div></div><div><div class="oc-sname">In Production — Day 3 of 5</div><div class="oc-ssub">Est. completion: Thu, 27 Mar</div></div></div>
+          <div class="oc-step"><div class="oc-step-ln"><div class="oc-step-dot">🔍</div><div class="oc-conn"></div></div><div><div class="oc-sname dim">Quality Check</div><div class="oc-ssub">Photo review before dispatch</div></div></div>
+          <div class="oc-step"><div class="oc-step-ln"><div class="oc-step-dot">📦</div></div><div><div class="oc-sname dim">Delivered</div><div class="oc-ssub">Accra delivery</div></div></div>
+        </div>
+        <div class="oc-pb-wrap">
+          <div class="oc-pb-lbl"><span>Overall Progress</span><strong>65%</strong></div>
+          <div class="oc-pb-track"><div class="oc-pb-fill" id="pb"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARTISANS -->
+<section class="art-sec" id="artisans">
+  <div class="art-hdr reveal">
+    <div class="stag" style="justify-content:center">Artisan System</div>
+    <h2 class="art-title">Craftspeople who <em>grow<br>with the platform.</em></h2>
+    <p class="art-sub">Every artisan on ThreadCraft is vetted, trained, and tracked. Performance drives promotion. The best earn more — and your orders always go to the right hands.</p>
+  </div>
+  <div class="tiers reveal">
+    <div class="tier"><div class="tier-lvl">Tier One</div><div class="tier-name">Growth Artisan</div><div class="tier-desc">New to the platform, building their track record through consistent delivery and quality.</div><ul class="tier-perks"><li>Standard order access</li><li>Basic performance dashboard</li><li>Platform training &amp; onboarding</li><li>Pathway to Certified tier</li></ul></div>
+    <div class="tier"><div class="tier-lvl">Tier Two</div><div class="tier-name">Certified Artisan</div><div class="tier-desc">Proven quality and delivery consistency. Handles a wider range of order types and volumes.</div><ul class="tier-perks"><li>Higher order allocation</li><li>Priority assignment routing</li><li>Milestone payment eligibility</li><li>Customer satisfaction tracking</li></ul></div>
+    <div class="tier ht"><div class="tier-badge">Featured</div><div class="tier-lvl">Tier Three</div><div class="tier-name">Senior Maker</div><div class="tier-desc">A trusted expert handling complex orders — bridal sets, premium kente, large group orders.</div><ul class="tier-perks"><li>Complex &amp; bridal orders</li><li>Premium rate earnings</li><li>Featured profile in catalog</li><li>Dedicated support channel</li><li>Group order eligibility</li></ul></div>
+    <div class="tier"><div class="tier-lvl">Tier Four</div><div class="tier-name">Signature Artisan</div><div class="tier-desc">The best of ThreadCraft. A recognised master with a loyal client base and a personal label.</div><ul class="tier-perks"><li>Signature label on garments</li><li>Highest earnings tier</li><li>Annual recognition award</li><li>Bespoke client relationships</li></ul></div>
+  </div>
+</section>
+
+<!-- MEASUREMENT -->
+<section class="meas-sec">
+  <div class="meas-vis reveal">
+    <div class="meas-card">
+      <div class="meas-card-title">Your Body Profile</div>
+      <div class="meas-card-sub">Saved once, applied every order. Adjust anytime.</div>
+      <div class="meas-packs">
+        <button class="meas-pack active">Dress</button>
+        <button class="meas-pack">Kaftan</button>
+        <button class="meas-pack">Shirt</button>
+        <button class="meas-pack">Trouser</button>
+      </div>
+      <div class="meas-fields">
+        <div class="meas-field"><label class="meas-lbl">Bust (cm)</label><input class="meas-inp" type="number" placeholder="e.g. 92" /></div>
+        <div class="meas-field"><label class="meas-lbl">Waist (cm)</label><input class="meas-inp" type="number" placeholder="e.g. 74" /></div>
+        <div class="meas-field"><label class="meas-lbl">Hips (cm)</label><input class="meas-inp" type="number" placeholder="e.g. 100" /></div>
+        <div class="meas-field"><label class="meas-lbl">Shoulder (cm)</label><input class="meas-inp" type="number" placeholder="e.g. 38" /></div>
+        <div class="meas-field"><label class="meas-lbl">Dress Length (cm)</label><input class="meas-inp" type="number" placeholder="e.g. 110" /></div>
+        <div class="meas-field"><label class="meas-lbl">Sleeve (cm)</label><input class="meas-inp" type="number" placeholder="e.g. 58" /></div>
+      </div>
+      <div class="meas-actions">
+        <button class="btn-gold-sm" onclick="openModal()">Save &amp; Order</button>
+        <button class="btn-ghost-sm">Book Agent Visit</button>
+      </div>
+    </div>
+    <div class="meas-float"><div class="mf-num">100%</div><div class="mf-lbl">Fit guarantee or free remake</div></div>
+  </div>
+  <div class="meas-content reveal" style="transition-delay:.15s">
+    <div>
+      <div class="stag">Measurements</div>
+      <h2 class="track-title" style="margin-bottom:16px">Your perfect fit,<br><em>remembered.</em></h2>
+      <p class="track-desc" style="margin-bottom:0">Save your measurements once. Applied automatically to every future order, with your fit preferences and adjustment history intact.</p>
+    </div>
+    <div class="meas-point"><div class="meas-pt-icon">📏</div><div><div class="meas-pt-title">Guided Self-Measurement</div><div class="meas-pt-body">Step-by-step illustrated guide that walks you through every measurement with precision tips.</div></div></div>
+    <div class="meas-point"><div class="meas-pt-icon">🏠</div><div><div class="meas-pt-title">Agent Home Visit</div><div class="meas-pt-body">Book a certified measurement agent to visit you at home or the office — Accra &amp; Tema.</div></div></div>
+    <div class="meas-point"><div class="meas-pt-icon">💾</div><div><div class="meas-pt-title">Saved Body Profile</div><div class="meas-pt-body">Measurements stored securely. Reorder in seconds — or update your profile to reflect fit changes.</div></div></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="price-sec" id="pricing">
+  <div class="price-hdr reveal">
+    <div class="stag" style="justify-content:center">Transparent Pricing</div>
+    <h2 class="price-title">HONEST<br><span class="gd">PRICES.</span></h2>
+    <p class="price-sub">Base fee + Complexity + Fabric + Delivery + Urgency. That's the full formula. No surprises.</p>
+  </div>
+  <div class="price-grid">
+    <div class="pc reveal"><div class="pc-cat">Everyday</div><div class="pc-name">Simple Wear</div><div class="pc-amount"><span class="pc-curr">₵</span>190–350</div><div class="pc-period">Per garment · fabric included</div><div class="pc-div"></div><ul class="pc-features"><li>Dashiki blouses &amp; shirts</li><li>Casual dresses</li><li>Basic trousers</li><li>Standard delivery (7–10 days)</li><li>Remake protection included</li></ul><button class="pc-btn pc-btn-out" onclick="openModal()">Order Now</button></div>
+    <div class="pc pop reveal" style="transition-delay:.1s"><div class="pop-flag">Most Popular</div><div class="pc-cat">Occasion</div><div class="pc-name">Traditional &amp; Formal</div><div class="pc-amount"><span class="pc-curr">₵</span>420–780</div><div class="pc-period">Per garment · fabric included</div><div class="pc-div"></div><ul class="pc-features"><li>Kaftans &amp; kente styles</li><li>Senator suits</li><li>Evening dresses</li><li>Priority delivery (5–7 days)</li><li>QC photos before dispatch</li><li>Free measurement agent visit</li></ul><button class="pc-btn pc-btn-dk" onclick="openModal()">Order Now</button></div>
+    <div class="pc reveal" style="transition-delay:.2s"><div class="pc-cat">Premium</div><div class="pc-name">Bridal &amp; Signature</div><div class="pc-amount"><span class="pc-curr">₵</span>1,200+</div><div class="pc-period">Per set or ensemble</div><div class="pc-div"></div><ul class="pc-features"><li>Bridal party sets</li><li>Agbada full sets</li><li>Custom fabric sourcing</li><li>Senior or Signature artisan</li><li>Milestone payment plan</li><li>Two fittings included</li></ul><button class="pc-btn pc-btn-out" onclick="openModal()">Enquire</button></div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="rev-sec">
+  <div class="rev-head reveal">
+    <div>
+      <div class="stag">Customer Stories</div>
+      <h2 class="rev-title">Worn with<br><em>trust.</em></h2>
+    </div>
+    <div style="font-size:.82rem;color:var(--muted);max-width:260px;text-align:right;line-height:1.75">Real reviews from customers across Accra, Tema, and the diaspora.</div>
+  </div>
+  <div class="rev-grid">
+    <div class="review reveal"><div class="rev-stars">★★★★★</div><div class="rev-quote">"I ordered a kaftan for my dad's birthday from London. It arrived in Accra on time, fit perfectly, and my dad cried when he opened it. The tracking kept me calm the whole time."</div><div class="rev-author"><div class="ra-av">A</div><div><div class="ra-name">Abena K.</div><div class="ra-loc">London, UK · Diaspora Order</div></div></div></div>
+    <div class="review reveal" style="transition-delay:.1s"><div class="rev-stars">★★★★★</div><div class="rev-quote">"The measurement agent came to my office. Zero hassle. The dress was exactly what I imagined — and delivered three days early."</div><div class="rev-author"><div class="ra-av">E</div><div><div class="ra-name">Efua M.</div><div class="ra-loc">East Legon, Accra</div></div></div></div>
+    <div class="review reveal" style="transition-delay:.2s"><div class="rev-stars">★★★★☆</div><div class="rev-quote">"Bridesmaid outfits for 6 people. ThreadCraft coordinated everything. 5 came out perfect. One needed a remake — handled without argument. That's integrity."</div><div class="rev-author"><div class="ra-av">K</div><div><div class="ra-name">Kofi &amp; Adjoa B.</div><div class="ra-loc">Tema, Greater Accra</div></div></div></div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="cta-glow"></div>
+  <div class="cta-inner reveal">
+    <div class="stag">Get Started</div>
+    <h2 class="cta-h2">YOUR<br><span class="gd">NEXT</span><br><span class="ou">OUTFIT.</span></h2>
+    <p class="cta-body">Custom wear made right, delivered to your door in Accra or Tema. Place your order today — it takes less than 3 minutes.</p>
+    <div class="cta-foot">
+      <button class="btn-gold" onclick="openModal()">Start Your Order ↗</button>
+      <div class="cta-trust">Delivery to <strong>Accra &amp; Tema</strong> · Mobile Money accepted</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div><div class="f-logo">Thread<span>Craft</span></div><div class="f-desc">Building the infrastructure that makes Ghanaian tailors more respected, better organized, and better paid.</div></div>
+    <div><div class="f-col-head">Platform</div><ul class="f-links"><li><a href="#process">How It Works</a></li><li><a href="#styles">Style Catalog</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#">Track Order</a></li></ul></div>
+    <div><div class="f-col-head">For Artisans</div><ul class="f-links"><li><a href="#">Join as Artisan</a></li><li><a href="#">Artisan Portal</a></li><li><a href="#artisans">Tier System</a></li><li><a href="#">Earnings Calculator</a></li></ul></div>
+    <div><div class="f-col-head">Support</div><ul class="f-links"><li><a href="#">WhatsApp Chat</a></li><li><a href="#">Remake Policy</a></li><li><a href="#">FAQ</a></li><li><a href="#">Contact</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <div class="f-copy">© 2025 ThreadCraft · Accra, Ghana · All rights reserved</div>
+    <div class="f-socials">
+      <a class="f-soc" href="#">𝕏</a>
+      <a class="f-soc" href="#">in</a>
+      <a class="f-soc" href="#">ig</a>
+    </div>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/233000000000" target="_blank">💬</a>
+<div class="toast" id="toast">✓ Order request received — we'll reach you on WhatsApp shortly!</div>
+
+<!-- MODAL -->
+<div class="overlay" id="modal" onclick="overlayClick(event)">
+  <div class="modal">
+    <button class="m-close" onclick="closeModal()">✕</button>
+    <div class="m-title">Start Your Order</div>
+    <div class="m-sub">Custom wear, made right. Let's get you set up — takes 2 minutes.</div>
+    <div class="m-tabs">
+      <button class="m-tab active" onclick="switchTab(this,'new')">New Customer</button>
+      <button class="m-tab" onclick="switchTab(this,'ret')">Returning Customer</button>
+    </div>
+    <div id="tab-new">
+      <div class="fr">
+        <div class="fg"><label class="fl">First Name</label><input class="fi" type="text" placeholder="Ama" /></div>
+        <div class="fg"><label class="fl">Last Name</label><input class="fi" type="text" placeholder="Mensah" /></div>
+      </div>
+      <div class="fg"><label class="fl">Phone / WhatsApp</label><input class="fi" type="tel" placeholder="+233 XX XXX XXXX" /></div>
+      <div class="fg"><label class="fl">Style / Design</label><select class="fs"><option value="">Select a style...</option><option>Ankara Kaftan</option><option>Kente Evening Dress</option><option>Kente Senator Suit</option><option>Bridal Party Set</option><option>Agbada Set</option><option>Dashiki Blouse</option><option>Kaba &amp; Slit</option><option>Other / Custom</option></select></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Delivery City</label><select class="fs"><option>Accra</option><option>Tema</option></select></div>
+        <div class="fg"><label class="fl">Timeline</label><select class="fs"><option>Standard (7–10 days)</option><option>Priority (5–7 days)</option><option>Rush (3–4 days)</option></select></div>
+      </div>
+      <div class="fg"><label class="fl">Measurements</label><select class="fs"><option>I'll enter my own measurements</option><option>Book a measurement agent (home visit)</option><option>I have a saved profile</option></select></div>
+      <div class="fg"><label class="fl">Special Requests</label><input class="fi" type="text" placeholder="Fabric preference, colour, occasion..." /></div>
+      <button class="m-submit" onclick="submitOrder()">Submit Order Request →</button>
+    </div>
+    <div id="tab-ret" style="display:none">
+      <div class="fg"><label class="fl">Phone Number</label><input class="fi" type="tel" placeholder="+233 XX XXX XXXX" /></div>
+      <div class="fg"><label class="fl">Previous Order Reference</label><input class="fi" type="text" placeholder="TC-XXXX" /></div>
+      <div class="fg"><label class="fl">What would you like?</label><select class="fs"><option>Reorder same design</option><option>New design (use saved measurements)</option><option>Adjust sizing on previous order</option></select></div>
+      <button class="m-submit" onclick="submitOrder()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Nav
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>60));
+
+// Scroll reveal
+const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// Progress bar
+setTimeout(()=>{const pb=document.getElementById('pb');if(pb)pb.style.width='65%'},800);
+
+// Measurement packs
+document.querySelectorAll('.meas-pack').forEach(btn=>btn.addEventListener('click',function(){
+  document.querySelectorAll('.meas-pack').forEach(b=>b.classList.remove('active'));
+  this.classList.add('active');
+}));
+
+// Modal
+function openModal(){document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
+function overlayClick(e){if(e.target===document.getElementById('modal'))closeModal()}
+function switchTab(btn,tab){
+  document.querySelectorAll('.m-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-new').style.display=tab==='new'?'block':'none';
+  document.getElementById('tab-ret').style.display=tab==='ret'?'block':'none';
+}
+function submitOrder(){
+  closeModal();
+  const t=document.getElementById('toast');
+  t.style.display='block';
+  setTimeout(()=>t.style.display='none',4500);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+</script>
+</body>
+</html>
